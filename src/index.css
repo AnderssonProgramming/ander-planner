@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --text: #2b2a28;
+  --text-muted: #6f6b66;
+  --accent: #5b7f76;
+  --accent-week: #7c8ca6;
+  --border: #e7e2db;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1b19;
+    --surface: #242320;
+    --text: #edeae4;
+    --text-muted: #a6a19a;
+    --accent: #7fa396;
+    --accent-week: #92a3be;
+    --border: #34322d;
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
