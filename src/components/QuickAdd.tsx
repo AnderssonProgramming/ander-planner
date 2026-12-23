@@ -1,65 +1,71 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, forwardRef, useMemo, useState } from 'react';
+import { scheduleLabel } from '../lib/labels';
+import { parseQuickAdd } from '../lib/parse';
+import { usePlanner } from '../state/planner';
+import type { Schedule } from '../types';
+import { IconPlus } from './icons';
 
 interface QuickAddProps {
   placeholder: string;
-  accentClassName?: string;
+  /** Where a task goes when the text doesn't name a time. */
+  defaultSchedule: Schedule;
   compact?: boolean;
-  onAdd: (title: string) => void;
+  label: string;
+  tone?: 'day' | 'week' | 'month';
+  onAdded?: () => void;
 }
 
-export default function QuickAdd({
-  placeholder,
-  accentClassName = 'focus:border-accent',
-  compact = false,
-  onAdd,
-}: QuickAddProps) {
+/** One line in, one task out. Understands "tomorrow", "fri", "next week", "!high", "#tag". */
+const QuickAdd = forwardRef<HTMLInputElement, QuickAddProps>(function QuickAdd(
+  { placeholder, defaultSchedule, compact = false, label, tone = 'day', onAdded },
+  ref
+) {
+  const { addTask, notify, today } = usePlanner();
   const [value, setValue] = useState('');
+  const parsed = useMemo(() => (value.trim() ? parseQuickAdd(value) : null), [value]);
+  const hasExtras = parsed && (parsed.scheduling || parsed.priority || parsed.tag);
 
-  function handleSubmit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
-    if (!value.trim()) return;
-    onAdd(value);
+    if (!parsed) return;
+    const scheduling = parsed.scheduling ?? defaultSchedule;
+    const task = addTask({ title: parsed.title, scheduling, priority: parsed.priority, tag: parsed.tag });
+    if (task && parsed.scheduling) notify(`Added to ${scheduleLabel(scheduling, today).toLowerCase()}`);
     setValue('');
+    onAdded?.();
   }
 
-  if (compact) {
-    return (
-      <form onSubmit={handleSubmit} className="flex min-w-0 gap-1.5">
+  return (
+    <form onSubmit={submit} className={`quickadd quickadd--${tone} ${compact ? 'quickadd--compact' : ''}`}>
+      <div className="quickadd__row">
+        <IconPlus size={compact ? 14 : 18} className="quickadd__icon" />
         <input
+          ref={ref}
           type="text"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder={placeholder}
-          className={`w-0 min-w-0 flex-1 rounded-md border border-border bg-surface px-2 py-1.5 text-xs text-text placeholder:text-muted outline-none transition-colors ${accentClassName}`}
+          aria-label={label}
+          enterKeyHint="done"
+          className="quickadd__input"
         />
-        <button
-          type="submit"
-          aria-label="Add task"
-          className="flex shrink-0 items-center justify-center rounded-md bg-accent px-1.5 py-1.5 text-white transition-opacity hover:opacity-90 active:opacity-80"
-        >
-          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-none stroke-current stroke-2">
-            <path d="M8 3v10M3 8h10" strokeLinecap="round" />
-          </svg>
-        </button>
-      </form>
-    );
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder={placeholder}
-        className={`flex-1 rounded-lg border border-border bg-surface px-4 py-2.5 text-text placeholder:text-muted outline-none transition-colors ${accentClassName}`}
-      />
-      <button
-        type="submit"
-        className="rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 active:opacity-80"
-      >
-        Add
-      </button>
+        {!compact && (
+          <button type="submit" className="btn btn--primary btn--sm" disabled={!parsed}>
+            Add
+          </button>
+        )}
+      </div>
+      {!compact && hasExtras && (
+        <div className="quickadd__preview" aria-live="polite">
+          {parsed.scheduling && <span className="chip chip--when">{scheduleLabel(parsed.scheduling, today)}</span>}
+          {parsed.priority === 'high' && <span className="chip chip--high">High priority</span>}
+          {parsed.priority === 'low' && <span className="chip">Low priority</span>}
+          {parsed.tag && <span className="chip">#{parsed.tag}</span>}
+          <span className="quickadd__title">“{parsed.title}”</span>
+        </div>
+      )}
     </form>
   );
-}
+});
+
+export default QuickAdd;

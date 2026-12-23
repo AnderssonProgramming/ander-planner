@@ -87,3 +87,26 @@ describe('weeklyTrend', () => {
     expect(points[0].rate).toBeNull();
   });
 });
+
+describe('view helpers', () => {
+  it('lists open past-day tasks, oldest first', async () => {
+    const { overdueTasks } = await import('./metrics');
+    const a = dayTask('2026-09-14', false);
+    const b = dayTask('2026-09-12', false);
+    const done = dayTask('2026-09-13', true);
+    const todays = dayTask('2026-09-16', false);
+    expect(overdueTasks([a, b, done, todays], '2026-09-16').map((t) => t.id)).toEqual([b.id, a.id]);
+  });
+
+  it('finds the best streak even when it is not the current one', async () => {
+    const { bestStreak } = await import('./metrics');
+    const tasks = [
+      dayTask('2026-09-01', true),
+      dayTask('2026-09-02', true),
+      dayTask('2026-09-03', true),
+      dayTask('2026-09-04', false),
+      dayTask('2026-09-10', true),
+    ];
+    expect(bestStreak(tasks)).toBe(3);
+  });
+});

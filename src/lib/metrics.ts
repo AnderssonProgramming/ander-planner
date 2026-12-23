@@ -50,3 +50,39 @@ export function weeklyTrend(tasks: Task[], currentWeekStartIso: string, weeksBac
   }
   return points;
 }
+
+// ── Views ───────────────────────────────────────────────────────────────────
+
+export function tasksOnDay(tasks: Task[], dateIso: string): Task[] {
+  return tasksForDay(tasks, dateIso);
+}
+
+export function dayProgress(tasks: Task[], dateIso: string): { done: number; total: number } {
+  const dayTasks = tasksForDay(tasks, dateIso);
+  return { done: dayTasks.filter((t) => t.completedAt).length, total: dayTasks.length };
+}
+
+/** Open tasks from days before today, oldest first. */
+export function overdueTasks(tasks: Task[], todayIso: string): Task[] {
+  return tasks
+    .filter((t) => t.scheduling.type === 'day' && t.scheduling.date < todayIso && !t.completedAt)
+    .sort((a, b) => (a.scheduling as { date: string }).date.localeCompare((b.scheduling as { date: string }).date));
+}
+
+/** Longest run of consecutive fulfilled days ever recorded. */
+export function bestStreak(tasks: Task[]): number {
+  const dates = [...new Set(tasks.flatMap((t) => (t.scheduling.type === 'day' ? [t.scheduling.date] : [])))].sort();
+  let best = 0;
+  let run = 0;
+  let prev: string | null = null;
+  for (const d of dates) {
+    if (!isDayFulfilled(tasks, d)) {
+      run = 0;
+    } else {
+      run = prev && toISO(addDays(fromISO(prev), 1)) === d ? run + 1 : 1;
+      best = Math.max(best, run);
+    }
+    prev = d;
+  }
+  return best;
+}
