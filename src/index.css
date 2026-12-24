@@ -1509,6 +1509,14 @@ code {
 .google-btn {
   gap: 0.6rem;
 }
+.google-btn svg {
+  flex: none;
+}
+.google-btn__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .account {
   position: relative;
 }
