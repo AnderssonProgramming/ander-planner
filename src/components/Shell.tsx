@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { currentStreak } from '../lib/metrics';
 import { usePlanner } from '../state/planner';
+import Account from './Account';
 import type { Theme } from '../hooks/useTheme';
 import { IconFlame, IconInsights, IconMonth, IconMoon, IconPlus, IconSun, IconToday, IconWeek } from './icons';
 
@@ -63,6 +64,10 @@ export default function Shell({ view, onView, theme, onToggleTheme, children }: 
           ))}
         </nav>
 
+        <div className="sidebar__account">
+          <Account />
+        </div>
+
         <div className="sidebar__foot">
           <div className="streak" title="Consecutive days with every task done">
             <IconFlame size={18} className={streak > 0 ? 'text-accent' : 'text-muted'} />
@@ -90,6 +95,7 @@ export default function Shell({ view, onView, theme, onToggleTheme, children }: 
           </span>
         </div>
         <div className="flex items-center gap-1">
+          <Account compact />
           <span className="streak-pill" title="Day streak">
             <IconFlame size={15} /> {streak}
           </span>

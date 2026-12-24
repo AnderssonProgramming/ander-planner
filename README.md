@@ -20,7 +20,19 @@ A calm, local-first planner for **days, weeks and months**, with a 3D day orb, a
   - phone layout with a bottom tab bar and an add button;
   - tasks stay in sync across browser tabs.
 
-All data stays in the browser (`localStorage`, same key as before, so existing tasks carry over). There's no backend, account or tracking.
+- **Sync with Google (optional)**: sign in with your Google account on each device and your tasks follow you. Changes reach the other device within seconds.
+
+## Your data
+
+Tasks are always saved in the browser first (`localStorage`), so the planner is fast and works offline. Without sign-in that's the only copy, and nothing leaves the device.
+
+When you sign in with Google, the same tasks are also kept in your own Supabase database:
+- Row Level Security means only your account can read them.
+- Changes made offline upload when you're back online.
+- If a task is edited on two devices, the newest edit wins.
+- Deletions sync too.
+
+Sync is off until the build has the Supabase values: see **[docs/SETUP-SYNC.md](docs/SETUP-SYNC.md)** for the 15-minute setup.
 
 ## The 3D, responsibly
 
@@ -44,8 +56,8 @@ npm run dev
 | `npm run dev` | Start the local dev server |
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build locally |
-| `npm test` | Unit tests: dates, metrics and the quick-add parser |
+| `npm test` | Unit tests: dates, metrics, the quick-add parser and the sync merge rules |
 
 ## Tech stack
 
-React 19, TypeScript, Vite, Tailwind CSS, three.js with React Three Fiber, date-fns, Vitest.
+React 19, TypeScript, Vite, Tailwind CSS, three.js with React Three Fiber, Supabase (Google sign-in, Postgres, Realtime), date-fns, Vitest.
