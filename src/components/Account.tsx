@@ -57,9 +57,14 @@ export default function Account({ compact = false }: { compact?: boolean }) {
 
   if (!user) {
     return (
-      <button type="button" className={`btn btn--ghost ${compact ? 'btn--sm' : 'btn--block'} google-btn`} onClick={() => void signIn()}>
+      <button
+        type="button"
+        className={`btn btn--ghost ${compact ? 'btn--sm' : 'btn--block'} google-btn`}
+        title="Sign in with Google to sync your tasks across devices"
+        onClick={() => void signIn()}
+      >
         <GoogleMark />
-        {compact ? 'Sign in' : 'Sign in with Google to sync'}
+        <span className="google-btn__label">{compact ? 'Sign in' : 'Sign in with Google'}</span>
       </button>
     );
   }
