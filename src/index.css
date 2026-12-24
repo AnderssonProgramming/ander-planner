@@ -1498,3 +1498,144 @@ code {
 .more:hover {
   background: var(--surface-2);
 }
+
+/* ── Account & sync ─────────────────────────────────────────────────────── */
+.sidebar__account {
+  margin-top: auto;
+}
+.sidebar__account + .sidebar__foot {
+  margin-top: 0;
+}
+.google-btn {
+  gap: 0.6rem;
+}
+.account {
+  position: relative;
+}
+.account__trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border-radius: 14px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: background 0.2s;
+}
+.account__trigger:hover {
+  background: var(--surface-2);
+}
+.account__trigger--compact {
+  width: auto;
+  padding: 0.2rem;
+  border-radius: 999px;
+}
+.account__avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.account__trigger--compact .avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.avatar--initial {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--on-accent);
+  background: radial-gradient(circle at 30% 30%, var(--accent-soft), var(--accent));
+}
+.account__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.account__name {
+  font-size: 0.85rem;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account__status {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.sync-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--muted);
+}
+.sync-dot--inline {
+  position: static;
+  display: inline-block;
+  border: none;
+  vertical-align: 0.05em;
+}
+.sync-dot[data-status='synced'] {
+  background: var(--success);
+}
+.sync-dot[data-status='syncing'] {
+  background: var(--week);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.sync-dot[data-status='offline'] {
+  background: var(--month);
+}
+.sync-dot[data-status='error'] {
+  background: var(--danger);
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.account__menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+  animation: view-in 0.25s var(--ease);
+}
+.account__menu--down {
+  left: auto;
+  right: 0;
+  bottom: auto;
+  top: calc(100% + 0.5rem);
+  width: 16rem;
+}
+.account__email {
+  font-size: 0.85rem;
+  font-weight: 650;
+  word-break: break-all;
+}
+.account__line {
+  font-size: 0.8rem;
+}
+.account__note {
+  font-size: 0.75rem;
+  color: var(--muted);
+}

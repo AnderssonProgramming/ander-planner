@@ -6,6 +6,8 @@ export interface Task {
   notes?: string;
   createdAt: string;
   completedAt?: string;
+  /** Last change on any device; the newest edit wins when syncing. */
+  updatedAt?: string;
   priority?: Priority;
   /** One lowercase label without the '#', e.g. 'gym'. */
   tag?: string;

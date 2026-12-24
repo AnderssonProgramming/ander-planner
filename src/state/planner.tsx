@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { todayISO } from '../lib/dates';
 import { TaskStore, useTasks } from '../hooks/useTasks';
 import type { Task } from '../types';
+import { SyncState, useSync } from './useSync';
 
 export interface Toast {
   id: number;
@@ -9,7 +10,8 @@ export interface Toast {
   action?: { label: string; run: () => void };
 }
 
-interface Planner extends TaskStore {
+interface Planner extends Omit<TaskStore, 'sync'> {
+  account: SyncState;
   today: string;
   toast: Toast | null;
   notify: (message: string, action?: Toast['action']) => void;
@@ -34,7 +36,8 @@ function useToday(): string {
 }
 
 export function PlannerProvider({ children }: { children: ReactNode }) {
-  const store = useTasks();
+  const { sync, ...store } = useTasks();
+  const account = useSync(sync);
   const today = useToday();
   const [toast, setToast] = useState<Toast | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
@@ -58,8 +61,8 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const openComposer = useCallback(() => setComposerOpen(true), []);
 
   const value = useMemo<Planner>(
-    () => ({ ...store, today, toast, notify, dismissToast, deleteWithUndo, openComposer, composerOpen, setComposerOpen }),
-    [store, today, toast, notify, dismissToast, deleteWithUndo, openComposer, composerOpen]
+    () => ({ ...store, account, today, toast, notify, dismissToast, deleteWithUndo, openComposer, composerOpen, setComposerOpen }),
+    [store, account, today, toast, notify, dismissToast, deleteWithUndo, openComposer, composerOpen]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
